@@ -30,11 +30,10 @@ public class WebScreenClient implements ClientModInitializer {
 
         UseItemCallback.EVENT.register((player, world, hand) -> {
             if (world.isClient && !player.isSneaking() && !player.getStackInHand(hand).isOf(WebScreenMod.WEB_REMOTE_ITEM)) {
-                MinecraftClient client = MinecraftClient.getInstance();
-                float[] uv = WebScreenRaycast.raycast(client);
-                if (uv != null && System.currentTimeMillis() - lastTapTime > 150L) {
+                WebScreenRaycast.HitResult hr = WebScreenRaycast.raycast(MinecraftClient.getInstance());
+                if (hr != null && System.currentTimeMillis() - lastTapTime > 150L) {
                     lastTapTime = System.currentTimeMillis();
-                    WebBridgeClient.sendClick(uv[0], uv[1]);
+                    WebBridgeClient.sendClick(hr.screenId, hr.u, hr.v);
                     player.sendMessage(Text.literal("Tapped Screen!"), true);
                     return TypedActionResult.success(player.getStackInHand(hand));
                 }
@@ -46,11 +45,10 @@ public class WebScreenClient implements ClientModInitializer {
             if (world.isClient && !player.isSneaking() && !player.getStackInHand(hand).isOf(WebScreenMod.WEB_REMOTE_ITEM)) {
                 BlockState hitState = world.getBlockState(hitResult.getBlockPos());
                 if (!hitState.isOf(WebScreenMod.WEB_SPEAKER_BLOCK)) {
-                    MinecraftClient client = MinecraftClient.getInstance();
-                    float[] uv = WebScreenRaycast.raycast(client);
-                    if (uv != null && System.currentTimeMillis() - lastTapTime > 150L) {
+                    WebScreenRaycast.HitResult hr = WebScreenRaycast.raycast(MinecraftClient.getInstance());
+                    if (hr != null && System.currentTimeMillis() - lastTapTime > 150L) {
                         lastTapTime = System.currentTimeMillis();
-                        WebBridgeClient.sendClick(uv[0], uv[1]);
+                        WebBridgeClient.sendClick(hr.screenId, hr.u, hr.v);
                         player.sendMessage(Text.literal("Tapped Screen!"), true);
                         return ActionResult.SUCCESS;
                     }

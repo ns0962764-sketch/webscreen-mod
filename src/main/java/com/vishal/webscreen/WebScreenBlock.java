@@ -29,14 +29,10 @@ public class WebScreenBlock extends BlockWithEntity {
     }
 
     @Override
-    protected MapCodec<? extends BlockWithEntity> getCodec() {
-        return CODEC;
-    }
+    protected MapCodec<? extends BlockWithEntity> getCodec() { return CODEC; }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
-    }
+    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) { builder.add(FACING); }
 
     @Nullable
     @Override
@@ -45,9 +41,7 @@ public class WebScreenBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
-    }
+    public BlockRenderType getRenderType(BlockState state) { return BlockRenderType.MODEL; }
 
     @Nullable
     @Override
@@ -65,7 +59,6 @@ public class WebScreenBlock extends BlockWithEntity {
                 if (holdingRemote || player.isSneaking()) {
                     ClientHooks.openConfigScreen(screenEntity);
                 } else {
-                    // Convert hit point on the screen face into normalized 0..1 click coordinates
                     Direction facing = state.get(FACING);
                     Vec3d local = hit.getPos().subtract(pos.getX(), pos.getY(), pos.getZ());
                     float u = 0.5f;
@@ -77,7 +70,7 @@ public class WebScreenBlock extends BlockWithEntity {
                         case WEST  -> u = (float) local.z;
                         default -> {}
                     }
-                    ClientHooks.sendClick(u, v);
+                    ClientHooks.sendClick(screenEntity.getScreenId(), u, v);
                 }
             }
         }

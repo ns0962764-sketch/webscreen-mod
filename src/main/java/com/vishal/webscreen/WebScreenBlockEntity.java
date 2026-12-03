@@ -19,22 +19,15 @@ public class WebScreenBlockEntity extends BlockEntity {
         super(WebScreenMod.WEB_SCREEN_ENTITY, pos, state);
     }
 
-    public String getUrl() {
-        return url;
+    public String getScreenId() {
+        BlockPos p = getPos();
+        return p.getX() + "_" + p.getY() + "_" + p.getZ();
     }
 
-    public void setUrl(String url) {
-        this.url = url;
-        markDirty();
-    }
-
-    public float getScreenWidth() {
-        return screenWidth;
-    }
-
-    public float getScreenHeight() {
-        return screenHeight;
-    }
+    public String getUrl() { return url; }
+    public void setUrl(String url) { this.url = url; markDirty(); }
+    public float getScreenWidth() { return screenWidth; }
+    public float getScreenHeight() { return screenHeight; }
 
     public void setScreenSize(float width, float height) {
         this.screenWidth = Math.max(1.0f, Math.min(16.0f, width));
