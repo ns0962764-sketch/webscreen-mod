@@ -28,7 +28,6 @@ public class WebScreenClient implements ClientModInitializer {
 
         ClientHooks.CLICK_HANDLER = WebBridgeClient::sendClick;
 
-        // Crosshair tap anywhere on the full 3x2 / 5x3 screen when right-clicking in air
         UseItemCallback.EVENT.register((player, world, hand) -> {
             if (world.isClient && !player.isSneaking() && !player.getStackInHand(hand).isOf(WebScreenMod.WEB_REMOTE_ITEM)) {
                 MinecraftClient client = MinecraftClient.getInstance();
@@ -43,7 +42,6 @@ public class WebScreenClient implements ClientModInitializer {
             return TypedActionResult.pass(player.getStackInHand(hand));
         });
 
-        // Crosshair tap when clicking on any block behind/on the screen
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
             if (world.isClient && !player.isSneaking() && !player.getStackInHand(hand).isOf(WebScreenMod.WEB_REMOTE_ITEM)) {
                 BlockState hitState = world.getBlockState(hitResult.getBlockPos());
@@ -61,7 +59,6 @@ public class WebScreenClient implements ClientModInitializer {
             return ActionResult.PASS;
         });
 
-        // Speaker Block distance volume check every 15 ticks
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || client.world == null) return;
             tickCounter++;

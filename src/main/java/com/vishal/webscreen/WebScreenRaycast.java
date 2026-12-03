@@ -30,7 +30,6 @@ public class WebScreenRaycast {
         Vec3d hit = eye.add(dir.multiply(t));
         Vec3d rel = hit.subtract(center);
 
-        // Local right vector when looking at the front face
         Vec3d right = switch (lastFacing) {
             case SOUTH -> new Vec3d(1, 0, 0);
             case NORTH -> new Vec3d(-1, 0, 0);
@@ -40,7 +39,7 @@ public class WebScreenRaycast {
         };
 
         double localX = rel.dotProduct(right);
-        double localY = rel.y; // bottom of screen is -0.5, top is -0.5 + lastH
+        double localY = rel.y;
 
         float u = (float) ((localX + (lastW / 2.0)) / lastW);
         float v = (float) (1.0 - ((localY + 0.5) / lastH));
