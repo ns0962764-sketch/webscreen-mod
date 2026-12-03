@@ -12,9 +12,11 @@ public class WebScreenConfigScreen extends Screen {
     private TextFieldWidget textField;
     private TextFieldWidget widthField;
     private TextFieldWidget heightField;
+    private ButtonWidget loopBtn;
+    private ButtonWidget fsBtn;
 
     public WebScreenConfigScreen(WebScreenBlockEntity entity) {
-        super(Text.literal("WebScreen Controls"));
+        super(Text.literal("WebScreen Cinema Controls"));
         this.entity = entity;
     }
 
@@ -33,10 +35,10 @@ public class WebScreenConfigScreen extends Screen {
     @Override
     protected void init() {
         int cx = this.width / 2;
-        int y = 36;
+        int y = 34;
 
         // Row 1: URL + Open
-        urlField = new TextFieldWidget(this.textRenderer, cx - 150, y, 230, 20, Text.literal("URL"));
+        urlField = new TextFieldWidget(this.textRenderer, cx - 155, y, 240, 20, Text.literal("URL"));
         urlField.setMaxLength(512);
         urlField.setText(entity.getUrl());
         this.addDrawableChild(urlField);
@@ -45,59 +47,75 @@ public class WebScreenConfigScreen extends Screen {
             String u = urlField.getText();
             entity.setUrl(u);
             WebBridgeClient.loadUrl(u);
-        }).dimensions(cx + 85, y, 65, 20).build());
+        }).dimensions(cx + 90, y, 65, 20).build());
 
-        // Row 2: Browser controls
-        y += 26;
+        // Row 2: Loop + Fullscreen Video + Browser nav
+        y += 25;
+        loopBtn = ButtonWidget.builder(
+                Text.literal(WebBridgeClient.loopEnabled ? "Loop: ON" : "Loop: OFF"),
+                b -> {
+                    boolean next = !WebBridgeClient.loopEnabled;
+                    WebBridgeClient.setLoop(next);
+                    b.setMessage(Text.literal(next ? "Loop: ON" : "Loop: OFF"));
+                }
+        ).dimensions(cx - 155, y, 72, 20).build();
+        this.addDrawableChild(loopBtn);
+
+        fsBtn = ButtonWidget.builder(
+                Text.literal(WebBridgeClient.fullscreenVideo ? "FullVid: ON" : "FullVid: OFF"),
+                b -> {
+                    boolean next = !WebBridgeClient.fullscreenVideo;
+                    WebBridgeClient.setFullscreenVideo(next);
+                    b.setMessage(Text.literal(next ? "FullVid: ON" : "FullVid: OFF"));
+                }
+        ).dimensions(cx - 80, y, 86, 20).build();
+        this.addDrawableChild(fsBtn);
+
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Back"), b -> WebBridgeClient.back())
-                .dimensions(cx - 150, y, 56, 20).build());
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("Fwd"), b -> WebBridgeClient.forward())
-                .dimensions(cx - 90, y, 56, 20).build());
+                .dimensions(cx + 10, y, 44, 20).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Reload"), b -> WebBridgeClient.reload())
-                .dimensions(cx - 30, y, 60, 20).build());
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("Up"), b -> WebBridgeClient.scroll(-350))
-                .dimensions(cx + 34, y, 56, 20).build());
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("Down"), b -> WebBridgeClient.scroll(350))
-                .dimensions(cx + 94, y, 56, 20).build());
+                .dimensions(cx + 58, y, 48, 20).build());
+        this.addDrawableChild(ButtonWidget.builder(Text.literal("Dn"), b -> WebBridgeClient.scroll(350))
+                .dimensions(cx + 110, y, 45, 20).build());
 
         // Row 3: Type text
-        y += 26;
-        textField = new TextFieldWidget(this.textRenderer, cx - 150, y, 230, 20, Text.literal("Type text"));
+        y += 25;
+        textField = new TextFieldWidget(this.textRenderer, cx - 155, y, 240, 20, Text.literal("Type text"));
         textField.setMaxLength(256);
-        textField.setPlaceholder(Text.literal("Type into focused webpage input..."));
+        textField.setPlaceholder(Text.literal("Type text into focused input..."));
         this.addDrawableChild(textField);
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Send"), btn -> {
             WebBridgeClient.sendText(textField.getText());
             textField.setText("");
-        }).dimensions(cx + 85, y, 65, 20).build());
+        }).dimensions(cx + 90, y, 65, 20).build());
 
-        // Row 4: Custom Width & Height (Chodai x Uchai) + Auto-Fit
-        y += 30;
-        widthField = new TextFieldWidget(this.textRenderer, cx - 100, y, 42, 20, Text.literal("W"));
+        // Row 4: Custom Width & Height (clean spacing, no overlap!)
+        y += 28;
+        widthField = new TextFieldWidget(this.textRenderer, cx - 125, y, 46, 20, Text.literal("W"));
         widthField.setText(String.valueOf((int) entity.getScreenWidth()));
         this.addDrawableChild(widthField);
 
-        heightField = new TextFieldWidget(this.textRenderer, cx - 18, y, 42, 20, Text.literal("H"));
+        heightField = new TextFieldWidget(this.textRenderer, cx - 45, y, 46, 20, Text.literal("H"));
         heightField.setText(String.valueOf((int) entity.getScreenHeight()));
         this.addDrawableChild(heightField);
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Apply Size"), b -> applyCustomSize())
-                .dimensions(cx + 32, y, 118, 20).build());
+                .dimensions(cx + 10, y, 145, 20).build());
 
         // Row 5: Quick Presets + Close
-        y += 26;
+        y += 25;
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Shorts 2x4"), b -> {
             widthField.setText("2"); heightField.setText("4"); applyCustomSize();
-        }).dimensions(cx - 150, y, 74, 20).build());
+        }).dimensions(cx - 155, y, 76, 20).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("TV 4x2"), b -> {
             widthField.setText("4"); heightField.setText("2"); applyCustomSize();
-        }).dimensions(cx - 72, y, 68, 20).build());
+        }).dimensions(cx - 75, y, 70, 20).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Cinema 6x3"), b -> {
             widthField.setText("6"); heightField.setText("3"); applyCustomSize();
-        }).dimensions(cx, y, 80, 20).build());
+        }).dimensions(cx - 1, y, 86, 20).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("Close"), b -> this.close())
-                .dimensions(cx + 85, y, 65, 20).build());
+                .dimensions(cx + 90, y, 65, 20).build());
     }
 
     @Override
@@ -108,13 +126,12 @@ public class WebScreenConfigScreen extends Screen {
                 ? "Bridge: CONNECTED (127.0.0.1:8765)"
                 : "Bridge: NOT RUNNING - Start MC WebView Bridge!";
         int color = WebBridgeClient.isConnected() ? 0x55FF55 : 0xFF5555;
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title, cx, 10, 0xFFFFFF);
-        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(status), cx, 22, color);
+        context.drawCenteredTextWithShadow(this.textRenderer, this.title, cx, 8, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(status), cx, 20, color);
 
-        // Labels for Width & Height boxes
-        int sizeY = 36 + 26 + 26 + 30 + 6;
-        context.drawTextWithShadow(this.textRenderer, Text.literal("W (1-16):"), cx - 150, sizeY, 0xDDDDDD);
-        context.drawTextWithShadow(this.textRenderer, Text.literal("H (1-10):"), cx - 54, sizeY, 0xDDDDDD);
+        int sizeY = 34 + 25 + 25 + 28 + 6;
+        context.drawTextWithShadow(this.textRenderer, Text.literal("W:"), cx - 145, sizeY, 0xDDDDDD);
+        context.drawTextWithShadow(this.textRenderer, Text.literal("H:"), cx - 65, sizeY, 0xDDDDDD);
     }
 
     @Override

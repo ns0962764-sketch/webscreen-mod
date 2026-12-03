@@ -1,1 +1,8 @@
-{ "parent": "minecraft:block/cube_all", "textures": { "all": "webscreen:block/web_speaker" } }
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "webscreen:block/web_speaker_side",
+    "front": "webscreen:block/web_speaker_front",
+    "side": "webscreen:block/web_speaker_side"
+  }
+}

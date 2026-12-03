@@ -1,1 +1,8 @@
-{ "variants": { "": { "model": "webscreen:block/web_speaker" } } }
+{
+  "variants": {
+    "facing=north": { "model": "webscreen:block/web_speaker" },
+    "facing=east":  { "model": "webscreen:block/web_speaker", "y": 90 },
+    "facing=south": { "model": "webscreen:block/web_speaker", "y": 180 },
+    "facing=west":  { "model": "webscreen:block/web_speaker", "y": 270 }
+  }
+}

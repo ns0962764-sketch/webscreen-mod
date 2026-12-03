@@ -38,8 +38,11 @@ public class WebBridgeClient {
     private static volatile boolean connected = false;
     private static volatile long lastRenderTime = 0L;
 
+    public static volatile boolean loopEnabled = true;
+    public static volatile boolean fullscreenVideo = true;
+
     public static void start() {
-        EXECUTOR.scheduleAtFixedRate(WebBridgeClient::pollFrame, 400, 100, TimeUnit.MILLISECONDS);
+        EXECUTOR.scheduleAtFixedRate(WebBridgeClient::pollFrame, 300, 60, TimeUnit.MILLISECONDS);
     }
 
     public static void markScreenVisible() {
@@ -123,7 +126,17 @@ public class WebBridgeClient {
             clean = "https://" + clean;
         }
         String enc = URLEncoder.encode(clean, StandardCharsets.UTF_8);
-        sendCommandAsync("/url?target=" + enc);
+        sendCommandAsync("/url?target=" + enc + "&fs=" + (fullscreenVideo ? "1" : "0") + "&loop=" + (loopEnabled ? "1" : "0"));
+    }
+
+    public static void setLoop(boolean on) {
+        loopEnabled = on;
+        sendCommandAsync("/loop?on=" + (on ? "1" : "0"));
+    }
+
+    public static void setFullscreenVideo(boolean on) {
+        fullscreenVideo = on;
+        sendCommandAsync("/fullscreen?on=" + (on ? "1" : "0"));
     }
 
     public static void sendClick(float u, float v) {
@@ -132,19 +145,9 @@ public class WebBridgeClient {
         sendCommandAsync("/click?x=" + cx + "&y=" + cy);
     }
 
-    public static void scroll(int dy) {
-        sendCommandAsync("/scroll?dy=" + dy);
-    }
-
-    public static void sendText(String text) {
-        String enc = URLEncoder.encode(text, StandardCharsets.UTF_8);
-        sendCommandAsync("/type?text=" + enc);
-    }
-
-    public static void syncAspectRatio(float blockW, float blockH) {
-        sendCommandAsync("/resize?bw=" + blockW + "&bh=" + blockH);
-    }
-
+    public static void scroll(int dy) { sendCommandAsync("/scroll?dy=" + dy); }
+    public static void sendText(String text) { sendCommandAsync("/type?text=" + URLEncoder.encode(text, StandardCharsets.UTF_8)); }
+    public static void syncAspectRatio(float blockW, float blockH) { sendCommandAsync("/resize?bw=" + blockW + "&bh=" + blockH); }
     public static void back() { sendCommandAsync("/back"); }
     public static void forward() { sendCommandAsync("/forward"); }
     public static void reload() { sendCommandAsync("/reload"); }
