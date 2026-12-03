@@ -37,8 +37,8 @@ public class WebScreenBlockEntity extends BlockEntity {
     }
 
     public void setScreenSize(float width, float height) {
-        this.screenWidth = Math.max(1.0f, Math.min(8.0f, width));
-        this.screenHeight = Math.max(1.0f, Math.min(5.0f, height));
+        this.screenWidth = Math.max(1.0f, Math.min(16.0f, width));
+        this.screenHeight = Math.max(1.0f, Math.min(10.0f, height));
         markDirty();
     }
 

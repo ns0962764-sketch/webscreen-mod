@@ -2,7 +2,6 @@ package com.vishal.webscreen;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -51,31 +50,21 @@ public class WebScreenRenderer implements BlockEntityRenderer<WebScreenBlockEnti
         };
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(yRot));
 
-        // Slight offset in front of block face to prevent z-fighting
         float z = 0.505f;
         float halfW = w / 2.0f;
         float bottomY = -0.5f;
         float topY = bottomY + h;
 
         Identifier tex = WebBridgeClient.getTextureId();
-        VertexConsumer vc = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(tex));
-        MatrixStack.Entry entry = matrices.peek();
-        Matrix4f mat = entry.getPositionMatrix();
+        // RenderLayer.getText gives 100% bright unshaded colors (no gray shadow tint)
+        VertexConsumer vc = vertexConsumers.getBuffer(RenderLayer.getText(tex));
+        Matrix4f mat = matrices.peek().getPositionMatrix();
         int fullBright = LightmapTextureManager.MAX_LIGHT_COORDINATE;
 
-        // Quad facing +Z in local rotated space
-        vc.vertex(mat, -halfW, topY, z)
-                .color(255, 255, 255, 255).texture(0f, 0f)
-                .overlay(OverlayTexture.DEFAULT_UV).light(fullBright).normal(entry, 0f, 0f, 1f);
-        vc.vertex(mat, -halfW, bottomY, z)
-                .color(255, 255, 255, 255).texture(0f, 1f)
-                .overlay(OverlayTexture.DEFAULT_UV).light(fullBright).normal(entry, 0f, 0f, 1f);
-        vc.vertex(mat, halfW, bottomY, z)
-                .color(255, 255, 255, 255).texture(1f, 1f)
-                .overlay(OverlayTexture.DEFAULT_UV).light(fullBright).normal(entry, 0f, 0f, 1f);
-        vc.vertex(mat, halfW, topY, z)
-                .color(255, 255, 255, 255).texture(1f, 0f)
-                .overlay(OverlayTexture.DEFAULT_UV).light(fullBright).normal(entry, 0f, 0f, 1f);
+        vc.vertex(mat, -halfW, topY, z).color(255, 255, 255, 255).texture(0f, 0f).light(fullBright);
+        vc.vertex(mat, -halfW, bottomY, z).color(255, 255, 255, 255).texture(0f, 1f).light(fullBright);
+        vc.vertex(mat, halfW, bottomY, z).color(255, 255, 255, 255).texture(1f, 1f).light(fullBright);
+        vc.vertex(mat, halfW, topY, z).color(255, 255, 255, 255).texture(1f, 0f).light(fullBright);
 
         matrices.pop();
     }

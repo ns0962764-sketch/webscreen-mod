@@ -39,7 +39,7 @@ public class WebBridgeClient {
     private static volatile long lastRenderTime = 0L;
 
     public static void start() {
-        EXECUTOR.scheduleAtFixedRate(WebBridgeClient::pollFrame, 500, 160, TimeUnit.MILLISECONDS);
+        EXECUTOR.scheduleAtFixedRate(WebBridgeClient::pollFrame, 400, 100, TimeUnit.MILLISECONDS);
     }
 
     public static void markScreenVisible() {
@@ -55,7 +55,6 @@ public class WebBridgeClient {
     }
 
     private static void pollFrame() {
-        // Only fetch frames when a WebScreen block was rendered in the last 3 seconds
         if (System.currentTimeMillis() - lastRenderTime > 3000L) {
             return;
         }
@@ -140,6 +139,10 @@ public class WebBridgeClient {
     public static void sendText(String text) {
         String enc = URLEncoder.encode(text, StandardCharsets.UTF_8);
         sendCommandAsync("/type?text=" + enc);
+    }
+
+    public static void syncAspectRatio(float blockW, float blockH) {
+        sendCommandAsync("/resize?bw=" + blockW + "&bh=" + blockH);
     }
 
     public static void back() { sendCommandAsync("/back"); }
