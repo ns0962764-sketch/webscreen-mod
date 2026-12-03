@@ -20,10 +20,11 @@ public class WebScreenMod implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     public static final Block WEB_SCREEN_BLOCK = new WebScreenBlock(
-            AbstractBlock.Settings.create()
-                    .strength(1.5f)
-                    .sounds(BlockSoundGroup.METAL)
-                    .nonOpaque()
+            AbstractBlock.Settings.create().strength(1.5f).sounds(BlockSoundGroup.METAL).nonOpaque()
+    );
+
+    public static final Block WEB_SPEAKER_BLOCK = new WebSpeakerBlock(
+            AbstractBlock.Settings.create().strength(1.5f).sounds(BlockSoundGroup.WOOD)
     );
 
     public static final Item WEB_REMOTE_ITEM = new Item(new Item.Settings().maxCount(1));
@@ -33,10 +34,15 @@ public class WebScreenMod implements ModInitializer {
     @Override
     public void onInitialize() {
         Identifier blockId = Identifier.of(MOD_ID, "web_screen");
+        Identifier speakerId = Identifier.of(MOD_ID, "web_speaker");
         Identifier remoteId = Identifier.of(MOD_ID, "web_remote");
 
         Registry.register(Registries.BLOCK, blockId, WEB_SCREEN_BLOCK);
         Registry.register(Registries.ITEM, blockId, new BlockItem(WEB_SCREEN_BLOCK, new Item.Settings()));
+
+        Registry.register(Registries.BLOCK, speakerId, WEB_SPEAKER_BLOCK);
+        Registry.register(Registries.ITEM, speakerId, new BlockItem(WEB_SPEAKER_BLOCK, new Item.Settings()));
+
         Registry.register(Registries.ITEM, remoteId, WEB_REMOTE_ITEM);
 
         WEB_SCREEN_ENTITY = Registry.register(
@@ -47,9 +53,8 @@ public class WebScreenMod implements ModInitializer {
 
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register(entries -> {
             entries.add(WEB_SCREEN_BLOCK);
+            entries.add(WEB_SPEAKER_BLOCK);
             entries.add(WEB_REMOTE_ITEM);
         });
-
-        LOGGER.info("WebScreen Mobile initialized!");
     }
 }

@@ -28,9 +28,13 @@ public class WebScreenRenderer implements BlockEntityRenderer<WebScreenBlockEnti
     public void render(WebScreenBlockEntity entity, float tickDelta, MatrixStack matrices,
                        VertexConsumerProvider vertexConsumers, int light, int overlay) {
         WebBridgeClient.markScreenVisible();
+        WebScreenRaycast.lastPos = entity.getPos();
+        WebScreenRaycast.lastW = entity.getScreenWidth();
+        WebScreenRaycast.lastH = entity.getScreenHeight();
 
         BlockState state = entity.getCachedState();
         Direction facing = state.contains(WebScreenBlock.FACING) ? state.get(WebScreenBlock.FACING) : Direction.NORTH;
+        WebScreenRaycast.lastFacing = facing;
 
         float w = entity.getScreenWidth();
         float h = entity.getScreenHeight();

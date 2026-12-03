@@ -145,4 +145,5 @@ public class WebBridgeClient {
     public static void back() { sendCommandAsync("/back"); }
     public static void forward() { sendCommandAsync("/forward"); }
     public static void reload() { sendCommandAsync("/reload"); }
+    public static void setVolume(float lvl) { sendCommandAsync("/volume?level=" + Math.max(0f, Math.min(1f, lvl))); }
 }
