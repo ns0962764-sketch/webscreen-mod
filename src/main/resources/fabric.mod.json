@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "webscreen",
+  "version": "${version}",
+  "name": "WebScreen Mobile",
+  "description": "In-game WebView screen block for Zalith Launcher / Android Fabric 1.21.1 using local Android WebView bridge (no MCEF required).",
+  "authors": ["Vishal"],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/webscreen/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.vishal.webscreen.WebScreenMod"
+    ],
+    "client": [
+      "com.vishal.webscreen.WebScreenClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
